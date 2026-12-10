@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+Same node as 0.1.0, now published from GitHub Actions with an npm provenance attestation, so the package can be traced to this repository and commit. Checked against the live EazyReach API: sign-in, wallet balance and filter values.
+
 ## 0.1.0
 
 First release.

@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-eazyreach",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "n8n node for EazyReach: find work emails, personal emails and phone numbers from LinkedIn profiles, search people, and look up Indian company directors by DIN or CIN.",
 	"license": "MIT",
 	"homepage": "https://eazyreach.app",

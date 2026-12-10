@@ -25,17 +25,12 @@
 #        Repository name:  <your-repo-name>
 #        Workflow name:    publish.yml
 #        Environment:      (leave blank unless you use GitHub Environments)
-#   4. Leave the NPM_TOKEN secret unset in this repository. GitHub's OIDC
-#      token is used instead — no secret ever touches your repo settings.
+#   4. No NPM_TOKEN secret is used. GitHub's OIDC token is exchanged for npm
+#      access, so no secret ever touches the repo settings.
+#   5. The publisher here has the "npm stage publish" permission only, so this
+#      workflow stages the version and a maintainer approves it with 2FA.
 #
-# Option B — npm Automation Token (fallback):
-#   1. On npmjs.com: Access Tokens → Generate New Token → Granular Access Token.
-#      Scope it to this package with "Read and write" publish permission.
-#   2. In GitHub: Settings → Secrets and variables → Actions → New secret.
-#      Name it NPM_TOKEN and paste the token value.
-#
-# Both options work with --provenance. Provenance is signed by GitHub's OIDC
-# infrastructure regardless of how npm authentication is handled.
+# (The scaffold's token fallback was removed on purpose: this package uses OIDC only.)
 #
 # ─── TAG CONVENTION ────────────────────────────────────────────────────────────
 #
@@ -45,12 +40,12 @@
 #
 # ─── RELEASE PROCESS ───────────────────────────────────────────────────────────
 #
-# Run the following command locally to start an interactive release:
+# Bump "version" in package.json, add the CHANGELOG entry, commit, then tag and push:
 #
-#   npm run release
+#   git tag v0.1.1 && git push origin main v0.1.1
 #
-# This will lint, build, prompt for a version bump, update the changelog,
-# commit, tag, and push — which triggers this workflow to publish to npm.
+# The tag triggers this workflow, which stages the package on npm.
+# Approve it on npmjs.com → package → Staged Packages (2FA).
 
 name: Publish
 
@@ -79,21 +74,27 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 'lts/*'
+          registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
 
       - name: Install dependencies
         run: 'npm ci'
 
-      - name: Release
-        # Publishes to npm with a provenance attestation (requires id-token: write above).
-        # Lint and build run automatically as part of the release process.
-        #
-        # Option A (OIDC): leave NPM_TOKEN unset — the token step is skipped and
-        #   npm uses the OIDC exchange instead.
-        # Option B (token): set NPM_TOKEN in repo secrets — it is written to
-        #   .npmrc here before publishing.
+      # `npm stage publish` needs npm 11.15 or newer (the runner's bundled npm may be older).
+      - name: Update npm
+        run: npm install -g npm@11.18.0
+
+      - name: Lint and build
         run: |
-          [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
-          npm run release
+          npm run lint
+          npm run build
+
+      # The npm trusted publisher for this package allows `npm stage publish` only, not a direct
+      # `npm publish`. This uploads the version with a provenance attestation (id-token: write above)
+      # and leaves it waiting: a maintainer approves it with 2FA on npmjs.com (Staged Packages tab)
+      # or with `npm stage approve <stage-id>` before it goes live.
+      # RELEASE_MODE lifts the guard in `prepublishOnly` that blocks publishing from a laptop.
+      - name: Stage on npm
+        run: npm stage publish --provenance
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_MODE: 'true'
