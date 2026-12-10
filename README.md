@@ -1,0 +1,100 @@
+# n8n-nodes-eazyreach
+
+An [n8n](https://n8n.io/) community node for [EazyReach](https://eazyreach.app). Find work emails, personal emails and phone numbers from a LinkedIn profile, search people, and look up Indian company directors by DIN or CIN, from inside your workflows.
+
+[Installation](#installation) ·
+[Credentials](#credentials) ·
+[Operations](#operations) ·
+[Usage](#usage) ·
+[Compatibility](#compatibility) ·
+[Resources](#resources) ·
+[Version history](#version-history)
+
+## Installation
+
+Follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) and enter the package name:
+
+```
+n8n-nodes-eazyreach
+```
+
+## Credentials
+
+The node signs in with an EazyReach **Client ID** and **Client Secret**.
+
+1. Sign in to your EazyReach dashboard and open **API & integrations**, then the **API keys** tab.
+2. Create a key. Copy the **Client ID** and the **Client Secret**. The secret is shown once; create a new key if you lose it.
+3. In n8n, create an **EazyReach API** credential and paste both values. Leave **API URL** as it is unless EazyReach support gave you another address.
+
+You do not handle tokens. The node exchanges the ID and Secret for an access token itself and gets a new one when the old one runs out.
+
+**API access has to be switched on for your EazyReach account.** If it is off, the credential test fails and calls answer "API access is not enabled for this account". Ask EazyReach support to turn it on. Search, bulk enrichment and CIN lookups each have their own switch too.
+
+The credential test calls a free endpoint, so testing a credential costs nothing.
+
+## Operations
+
+| Resource | Operation | What it does |
+|---|---|---|
+| **Person (LinkedIn)** | Get Work Emails | Work emails from a LinkedIn profile URL |
+| | Get Personal Emails | Personal emails from a LinkedIn profile URL |
+| | Get Phone Numbers | Phone numbers from a LinkedIn profile URL |
+| **Director (DIN)** | Get Emails | Emails linked to a director's DIN |
+| | Get Phone Numbers | Phone numbers linked to a director's DIN |
+| **Company (CIN)** | Get Directors | Company name, registered email and directors (with DINs) from a CIN |
+| **People Search** | Search | Find people by title, seniority, company, industry, location and more |
+| | Get Filter Values | The values the search filters accept (free) |
+| **Bulk Job** | Start LinkedIn / DIN / CIN Enrichment | Send a whole CSV or XLSX, as a file from an earlier node or as a link |
+| | Get | Read a job's progress and rows, optionally waiting until it ends |
+| | Control | Pause, resume, cancel, retry failed rows or re-run a job |
+| | Estimate Cost | The most a CIN or DIN file can cost before you send it (free) |
+| **Account** | Get Wallet Balance | What is left in your EazyReach wallet (free) |
+
+The node can also be used as a tool by an AI Agent.
+
+## Usage
+
+### What costs credits
+
+- **Lookups** (emails, phones, directors) are charged only when something is found. Repeating a lookup you already made is free.
+- **People Search** charges for each person returned, at your search rate. The **Limit** defaults to 50; keep it small while testing. Revealing a person's email or phone is a separate, later lookup.
+- **Get Filter Values**, **Estimate Cost**, **Get Wallet Balance** and the credential test are free.
+
+### Find a person's work email from a search
+
+1. **People Search → Search** with a few filters (for example job title `CTO`, seniority `C-Suite`, location `Bengaluru`). Each result is one item, with its `linkedinUrl`.
+2. **Person → Get Work Emails** with **LinkedIn URL** set to `{{ $json.linkedinUrl }}`.
+
+### Reach a company's directors from its CIN
+
+1. **Company → Get Directors** with the **CIN**, and **One Item per Director** switched on.
+2. **Director → Get Emails** with **DIN** set to `{{ $json.din }}`. A DIN comes back with leading zeros (`00000001`); the node accepts it as it is.
+
+### Enrich a whole sheet
+
+1. **Bulk Job → Start DIN Enrichment** (or LinkedIn, or CIN), with the CSV or XLSX as binary data or as a link. It returns a `job_id`.
+2. **Bulk Job → Get** with that `job_id`, **Wait for Completion** on, and **One Item per Row** on. The rows come out as items.
+
+Files must be `.csv` or `.xlsx` with a header row. EazyReach limits a CIN file to 2,000 rows and a DIN or LinkedIn file to 5,000. If your wallet runs out part way, the job pauses; recharge, then use **Control → Resume**.
+
+### Good to know
+
+- A CIN lookup can take 10 to 15 seconds the first time. The node waits up to two minutes.
+- When EazyReach is busy or you hit a rate limit (`429`, `503`), turn on **Retry On Fail** in the node's settings.
+- When your wallet is empty EazyReach answers "Zero Balance please recharge"; the node shows that with a note to recharge. Retrying will not help until you do.
+- Search is limited to 20 searches a minute, 400 an hour and 1,000 a day.
+- Turn on **Continue On Fail** to get an item with the error message instead of stopping the workflow.
+
+## Compatibility
+
+Tested on n8n 2.50.9. Needs n8n community nodes enabled.
+
+## Resources
+
+- [EazyReach](https://eazyreach.app)
+- [EazyReach API documentation](https://docs.eazyreach.app)
+- [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md).

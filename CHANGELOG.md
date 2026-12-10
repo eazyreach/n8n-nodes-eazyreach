@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- Sign in with the Client ID and Client Secret from the EazyReach dashboard; the node exchanges them for an access token and renews it by itself.
+- Person: work emails, personal emails and phone numbers from a LinkedIn profile.
+- Director: emails and phone numbers from a DIN.
+- Company: directors (with their DINs) from a CIN.
+- People Search: search with every filter the API has, and list the values the filters accept.
+- Bulk Job: start a LinkedIn, DIN or CIN enrichment from a file or a file link, read a job (optionally wait for it to finish), pause, resume, cancel or re-run it, and estimate its cost.
+- Account: read the wallet balance.

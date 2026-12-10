@@ -1,0 +1,29 @@
+{
+	"node": "n8n-nodes-eazyreach.eazyReach",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Marketing & Content"],
+	"alias": [
+		"lead enrichment",
+		"email finder",
+		"phone finder",
+		"contact data",
+		"prospecting",
+		"DIN",
+		"CIN",
+		"MCA",
+		"LinkedIn"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://docs.eazyreach.app"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.eazyreach.app"
+			}
+		]
+	}
+}
