@@ -1,0 +1,66 @@
+{
+	"name": "EazyReach: search for people, then find their work emails",
+	"nodes": [
+		{
+			"parameters": {
+				"content": "## Search for people, then find their work emails\n\n1. Pick your **EazyReach API** credential on both EazyReach steps.\n2. Change the filters in **Search people** to the people you want.\n3. Run the workflow.\n\nEach person the search returns is charged at your search rate, and each email found is charged on top. The **Limit** is 5 here. Keep it small while you try it.",
+				"height": 300,
+				"width": 380
+			},
+			"id": "7b3d9a10-2c4e-4d6f-8a11-0c5e7f2a0001",
+			"name": "Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {},
+			"id": "7b3d9a10-2c4e-4d6f-8a11-0c5e7f2a0002",
+			"name": "When clicking Execute workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [440, 120]
+		},
+		{
+			"parameters": {
+				"resource": "peopleSearch",
+				"operation": "search",
+				"limit": 5,
+				"filters": {
+					"jobTitles": "CTO",
+					"seniority": ["C-Suite"],
+					"locations": "United States"
+				}
+			},
+			"id": "7b3d9a10-2c4e-4d6f-8a11-0c5e7f2a0003",
+			"name": "Search people",
+			"type": "n8n-nodes-eazyreach.eazyReach",
+			"typeVersion": 1,
+			"position": [680, 120]
+		},
+		{
+			"parameters": {
+				"resource": "person",
+				"operation": "getWorkEmails",
+				"linkedinUrl": "={{ $json.linkedinUrl }}"
+			},
+			"id": "7b3d9a10-2c4e-4d6f-8a11-0c5e7f2a0004",
+			"name": "Get work emails",
+			"type": "n8n-nodes-eazyreach.eazyReach",
+			"typeVersion": 1,
+			"position": [920, 120]
+		}
+	],
+	"connections": {
+		"When clicking Execute workflow": {
+			"main": [[{ "node": "Search people", "type": "main", "index": 0 }]]
+		},
+		"Search people": {
+			"main": [[{ "node": "Get work emails", "type": "main", "index": 0 }]]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": { "executionOrder": "v1" },
+	"tags": []
+}

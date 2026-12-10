@@ -17,12 +17,12 @@
 	"resources": {
 		"credentialDocumentation": [
 			{
-				"url": "https://docs.eazyreach.app"
+				"url": "https://docs.eazyreach.app/n8n"
 			}
 		],
 		"primaryDocumentation": [
 			{
-				"url": "https://docs.eazyreach.app"
+				"url": "https://docs.eazyreach.app/n8n"
 			}
 		]
 	}

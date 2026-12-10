@@ -1,0 +1,69 @@
+{
+	"name": "EazyReach: find a work email from a LinkedIn profile",
+	"nodes": [
+		{
+			"parameters": {
+				"content": "## Find a work email from a LinkedIn profile\n\n1. Replace the address in **Edit Fields** with a real LinkedIn profile.\n2. Pick your **EazyReach API** credential on the EazyReach step.\n3. Run the workflow.\n\nA lookup is charged only when an email is found. Repeating the same lookup is free.",
+				"height": 260,
+				"width": 380
+			},
+			"id": "2f6c1f3e-5b0a-4f55-9a53-6d1a0e1c0001",
+			"name": "Note",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {},
+			"id": "2f6c1f3e-5b0a-4f55-9a53-6d1a0e1c0002",
+			"name": "When clicking Execute workflow",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [440, 120]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "2f6c1f3e-5b0a-4f55-9a53-6d1a0e1c0003",
+							"name": "linkedinUrl",
+							"value": "https://www.linkedin.com/in/your-prospect",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "2f6c1f3e-5b0a-4f55-9a53-6d1a0e1c0004",
+			"name": "Edit Fields",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [680, 120]
+		},
+		{
+			"parameters": {
+				"resource": "person",
+				"operation": "getWorkEmails",
+				"linkedinUrl": "={{ $json.linkedinUrl }}"
+			},
+			"id": "2f6c1f3e-5b0a-4f55-9a53-6d1a0e1c0005",
+			"name": "Get work emails",
+			"type": "n8n-nodes-eazyreach.eazyReach",
+			"typeVersion": 1,
+			"position": [920, 120]
+		}
+	],
+	"connections": {
+		"When clicking Execute workflow": {
+			"main": [[{ "node": "Edit Fields", "type": "main", "index": 0 }]]
+		},
+		"Edit Fields": {
+			"main": [[{ "node": "Get work emails", "type": "main", "index": 0 }]]
+		}
+	},
+	"pinData": {},
+	"active": false,
+	"settings": { "executionOrder": "v1" },
+	"tags": []
+}

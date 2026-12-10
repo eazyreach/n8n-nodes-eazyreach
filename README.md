@@ -6,6 +6,7 @@ An [n8n](https://n8n.io/) community node for [EazyReach](https://eazyreach.app).
 [Credentials](#credentials) ·
 [Operations](#operations) ·
 [Usage](#usage) ·
+[Example workflows](#example-workflows) ·
 [Compatibility](#compatibility) ·
 [Resources](#resources) ·
 [Version history](#version-history)
@@ -82,8 +83,19 @@ Files must be `.csv` or `.xlsx` with a header row. EazyReach limits a CIN file t
 - A CIN lookup can take 10 to 15 seconds the first time. The node waits up to two minutes.
 - When EazyReach is busy or you hit a rate limit (`429`, `503`), turn on **Retry On Fail** in the node's settings.
 - When your wallet is empty EazyReach answers "Zero Balance please recharge"; the node shows that with a note to recharge. Retrying will not help until you do.
-- Search is limited to 20 searches a minute, 400 an hour and 1,000 a day.
+- Search has a limit per minute, hour and day, and the numbers depend on your plan. See [rate limits](https://docs.eazyreach.app/rate-limits).
 - Turn on **Continue On Fail** to get an item with the error message instead of stopping the workflow.
+
+## Example workflows
+
+Two workflows you can import and run. In n8n, open the workflow menu (⋯), choose **Import from URL**, paste the address, then pick your **EazyReach API** credential on each EazyReach step.
+
+| Workflow | What it does | Import address |
+|---|---|---|
+| Find a work email from a LinkedIn profile | One LinkedIn address in, the work emails out. Replace the sample address with a real profile. | `https://raw.githubusercontent.com/eazyreach/n8n-nodes-eazyreach/main/examples/linkedin-to-work-email.json` |
+| Search for people, then find their work emails | Finds five C-suite people by job title and country, then looks up each one's work email. | `https://raw.githubusercontent.com/eazyreach/n8n-nodes-eazyreach/main/examples/search-people-then-work-email.json` |
+
+The first costs credits only when an email is found. The second is charged for each person the search returns, and for each email found, so keep its **Limit** small. The files are in the [examples](https://github.com/eazyreach/n8n-nodes-eazyreach/tree/main/examples) folder.
 
 ## Compatibility
 
@@ -92,6 +104,7 @@ Tested on n8n 2.50.9. Needs n8n community nodes enabled.
 ## Resources
 
 - [EazyReach](https://eazyreach.app)
+- [EazyReach for n8n: setup guide](https://docs.eazyreach.app/n8n)
 - [EazyReach API documentation](https://docs.eazyreach.app)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 

@@ -20,7 +20,7 @@ export class EazyReachApi implements ICredentialType {
 
 	displayName = 'EazyReach API';
 
-	documentationUrl = 'https://docs.eazyreach.app';
+	documentationUrl = 'https://docs.eazyreach.app/n8n';
 
 	icon = {
 		light: 'file:../nodes/EazyReach/eazyreach.svg',

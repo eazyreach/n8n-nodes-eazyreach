@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+Documentation only. The node and credential now link to the EazyReach for n8n guide at docs.eazyreach.app/n8n. The README has two example workflows you can import, and no longer states search limits that depend on your plan.
+
 ## 0.1.1
 
 Same node as 0.1.0, now published from GitHub Actions with an npm provenance attestation, so the package can be traced to this repository and commit. Checked against the live EazyReach API: sign-in, wallet balance and filter values.
