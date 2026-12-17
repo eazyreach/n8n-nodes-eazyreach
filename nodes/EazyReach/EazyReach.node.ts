@@ -12,6 +12,7 @@ import { accountOperations, accountProperties } from './resources/account';
 import { bulkJobOperations, bulkJobProperties } from './resources/bulkJob';
 import { companyOperations, companyProperties } from './resources/company';
 import { directorOperations, directorProperties } from './resources/director';
+import { historyOperations, historyProperties } from './resources/history';
 import { peopleSearchOperations, peopleSearchProperties } from './resources/peopleSearch';
 import { personOperations, personProperties } from './resources/person';
 
@@ -20,6 +21,7 @@ const HANDLERS: Record<string, Record<string, OperationHandler>> = {
 	bulkJob: bulkJobOperations,
 	company: companyOperations,
 	director: directorOperations,
+	history: historyOperations,
 	peopleSearch: peopleSearchOperations,
 	person: personOperations,
 };
@@ -33,7 +35,7 @@ export class EazyReach implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
-			'Find work emails, personal emails and phone numbers from a LinkedIn profile, search people, and look up Indian company directors by DIN or CIN',
+			'Find work emails, personal emails and phone numbers from a LinkedIn profile, search people, look up Indian company directors by DIN or CIN, and read your lookup history',
 		defaults: {
 			name: 'EazyReach',
 		},
@@ -57,6 +59,7 @@ export class EazyReach implements INodeType {
 					{ name: 'Bulk Job', value: 'bulkJob' },
 					{ name: 'Company (CIN)', value: 'company' },
 					{ name: 'Director (DIN)', value: 'director' },
+					{ name: 'History', value: 'history' },
 					{ name: 'People Search', value: 'peopleSearch' },
 					{ name: 'Person (LinkedIn)', value: 'person' },
 				],
@@ -65,6 +68,7 @@ export class EazyReach implements INodeType {
 			...personProperties,
 			...peopleSearchProperties,
 			...directorProperties,
+			...historyProperties,
 			...companyProperties,
 			...bulkJobProperties,
 			...accountProperties,

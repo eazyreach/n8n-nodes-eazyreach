@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- History: new **History → Get Many** reads the lookups made on your account, newest first, free. Filter by date, kind of lookup, where it came from (API, dashboard, extension, bulk or MCP) and the people on your team by phone number. **Return All** follows the pages for you.
+- Bulk Job: new **Start LinkedIn Batch** looks up up to 100 LinkedIn profiles sent as a list, with no file. It returns a `job_id`; read it with **Get**. A longer list still goes through **Start LinkedIn Enrichment** with a file.
+- Person: work email, personal email and phone lookups now also return a `person` field with what we hold about the person (name, role, location, skills and company), at no charge. Every field is always there and is blank when we have nothing. Batch rows carry it too.
+
 ## 0.1.2
 
 Documentation only. The node and credential now link to the EazyReach for n8n guide at docs.eazyreach.app/n8n. The README has two example workflows you can import, and no longer states search limits that depend on your plan.

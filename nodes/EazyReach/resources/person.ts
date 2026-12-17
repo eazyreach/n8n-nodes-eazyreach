@@ -16,21 +16,21 @@ export const personProperties: INodeProperties[] = [
 				name: 'Get Personal Emails',
 				value: 'getPersonalEmails',
 				description:
-					'Find personal email addresses from a LinkedIn profile. Charged only when one is found; a repeat lookup is free.',
+					'Find personal email addresses from a LinkedIn profile. Charged only when one is found; a repeat lookup is free. The result also has a person field with their role, location and company, when we hold them, at no charge.',
 				action: 'Get personal emails for a person',
 			},
 			{
 				name: 'Get Phone Numbers',
 				value: 'getPhones',
 				description:
-					'Find phone numbers from a LinkedIn profile. Charged only when one is found; a repeat lookup is free.',
+					'Find phone numbers from a LinkedIn profile. Charged only when one is found; a repeat lookup is free. The result also has a person field with their role, location and company, when we hold them, at no charge.',
 				action: 'Get phone numbers for a person',
 			},
 			{
 				name: 'Get Work Emails',
 				value: 'getWorkEmails',
 				description:
-					'Find work email addresses from a LinkedIn profile. Charged only when one is found; a repeat lookup is free.',
+					'Find work email addresses from a LinkedIn profile. Charged only when one is found; a repeat lookup is free. The result also has a person field with their role, location and company, when we hold them, at no charge.',
 				action: 'Get work emails for a person',
 			},
 		],

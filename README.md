@@ -1,6 +1,6 @@
 # n8n-nodes-eazyreach
 
-An [n8n](https://n8n.io/) community node for [EazyReach](https://eazyreach.app). Find work emails, personal emails and phone numbers from a LinkedIn profile, search people, and look up Indian company directors by DIN or CIN, from inside your workflows.
+An [n8n](https://n8n.io/) community node for [EazyReach](https://eazyreach.app). Find work emails, personal emails and phone numbers from a LinkedIn profile, search people, look up Indian company directors by DIN or CIN, and read your lookup history, from inside your workflows.
 
 [Installation](#installation) ·
 [Credentials](#credentials) ·
@@ -37,15 +37,17 @@ The credential test calls a free endpoint, so testing a credential costs nothing
 
 | Resource | Operation | What it does |
 |---|---|---|
-| **Person (LinkedIn)** | Get Work Emails | Work emails from a LinkedIn profile URL |
-| | Get Personal Emails | Personal emails from a LinkedIn profile URL |
-| | Get Phone Numbers | Phone numbers from a LinkedIn profile URL |
+| **Person (LinkedIn)** | Get Work Emails | Work emails from a LinkedIn profile URL, with a `person` field of what we hold about them |
+| | Get Personal Emails | Personal emails from a LinkedIn profile URL, with the same `person` field |
+| | Get Phone Numbers | Phone numbers from a LinkedIn profile URL, with the same `person` field |
 | **Director (DIN)** | Get Emails | Emails linked to a director's DIN |
 | | Get Phone Numbers | Phone numbers linked to a director's DIN |
 | **Company (CIN)** | Get Directors | Company name, registered email and directors (with DINs) from a CIN |
 | **People Search** | Search | Find people by title, seniority, company, industry, location and more |
 | | Get Filter Values | The values the search filters accept (free) |
+| **History** | Get Many | The lookups made on your account, newest first, filtered by date, kind, source or team member (free) |
 | **Bulk Job** | Start LinkedIn / DIN / CIN Enrichment | Send a whole CSV or XLSX, as a file from an earlier node or as a link |
+| | Start LinkedIn Batch | Send up to 100 LinkedIn links as a list, with no file |
 | | Get | Read a job's progress and rows, optionally waiting until it ends |
 | | Control | Pause, resume, cancel, retry failed rows or re-run a job |
 | | Estimate Cost | The most a CIN or DIN file can cost before you send it (free) |
@@ -59,7 +61,8 @@ The node can also be used as a tool by an AI Agent.
 
 - **Lookups** (emails, phones, directors) are charged only when something is found. Repeating a lookup you already made is free.
 - **People Search** charges for each person returned, at your search rate. The **Limit** defaults to 50; keep it small while testing. Revealing a person's email or phone is a separate, later lookup.
-- **Get Filter Values**, **Estimate Cost**, **Get Wallet Balance** and the credential test are free.
+- **Get Filter Values**, **Estimate Cost**, **Get Wallet Balance**, **History → Get Many** and the credential test are free.
+- The **person** details that come with an email or phone lookup are never charged.
 
 ### Find a person's work email from a search
 
@@ -70,6 +73,21 @@ The node can also be used as a tool by an AI Agent.
 
 1. **Company → Get Directors** with the **CIN**, and **One Item per Director** switched on.
 2. **Director → Get Emails** with **DIN** set to `{{ $json.din }}`. A DIN comes back with leading zeros (`00000001`); the node accepts it as it is.
+
+### What comes back with an email or phone
+
+Each Person lookup returns the contact and a `person` field: name, title, headline, location, skills, past roles and company (name, domain, industry, size, revenue and more). Every key is always there. When we hold nothing about the person, text is `""`, lists are `[]` and numbers are `null`, so `{{ $json.person.company.name }}` never fails. We do not have these details for everyone.
+
+### Look up a list of profiles
+
+1. **Bulk Job → Start LinkedIn Batch** with up to 100 links in **LinkedIn URLs**, one per line or separated by commas. To use the links of earlier items, set it to `{{ $input.all().map(item => item.json.linkedinUrl).join('\n') }}`. It returns a `job_id`.
+2. **Bulk Job → Get** with that `job_id`, **Wait for Completion** on, and **One Item per Row** on. Each row has the emails and phones found, and its `person` field.
+
+More than 100 links is refused before anything is sent. For a longer list, use **Start LinkedIn Enrichment** with a file.
+
+### Read your lookup history
+
+**History → Get Many** returns what was looked up, when, what came back and who ran it, newest first. Use **Filters** to narrow it by date, kind of lookup, where it came from, or the people on your team (by phone number with the country code). **Return All** follows the pages for you; it waits a moment between pages to stay inside the rate limit. Times without a zone are read as UTC. `credits` is in paise (100 paise is ₹1).
 
 ### Enrich a whole sheet
 

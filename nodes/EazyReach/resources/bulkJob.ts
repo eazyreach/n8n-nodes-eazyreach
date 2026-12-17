@@ -50,6 +50,13 @@ export const bulkJobProperties: INodeProperties[] = [
 				action: 'Start a DIN enrichment job',
 			},
 			{
+				name: 'Start LinkedIn Batch',
+				value: 'startLinkedinBatch',
+				description:
+					'Look up up to 100 LinkedIn profiles sent as a list: work emails, personal emails and phones, with what we know about each person',
+				action: 'Start a batch of profile lookups',
+			},
+			{
 				name: 'Start LinkedIn Enrichment',
 				value: 'startLinkedin',
 				description: 'Turn a sheet of LinkedIn profiles into work emails, personal emails and phones',
@@ -121,6 +128,32 @@ export const bulkJobProperties: INodeProperties[] = [
 		options: [
 			{ name: 'Director Email', value: 'DIN_EMAIL' },
 			{ name: 'Director Phone', value: 'DIN_PHONE' },
+		],
+	},
+	// ── Start a LinkedIn batch: a list of links, not a file ─────────────────
+	{
+		displayName: 'LinkedIn URLs',
+		name: 'linkedinUrls',
+		type: 'string',
+		typeOptions: { rows: 5 },
+		default: '',
+		required: true,
+		placeholder: 'https://www.linkedin.com/in/priya-sharma',
+		description:
+			'The profiles to look up, one link per line or separated by commas. Up to 100. For a longer list, use Start LinkedIn Enrichment with a file.',
+		displayOptions: { show: showFields('startLinkedinBatch') },
+	},
+	{
+		displayName: 'Fields',
+		name: 'batchFields',
+		type: 'multiOptions',
+		default: [],
+		description: 'What to look up. Leave empty for all three. Each is charged only when found.',
+		displayOptions: { show: showFields('startLinkedinBatch') },
+		options: [
+			{ name: 'Personal Email', value: 'PERSONAL_EMAIL' },
+			{ name: 'Phone', value: 'PHONE' },
+			{ name: 'Work Email', value: 'WORK_EMAIL' },
 		],
 	},
 	{
@@ -370,6 +403,49 @@ const startJob =
 		return toItems.call(this, response, itemIndex);
 	};
 
+// ── Start a LinkedIn batch ──────────────────────────────────────────────────
+
+/** The most links one batch carries; EazyReach refuses more (`too_many_urls`). */
+const MAX_BATCH_URLS = 100;
+
+/** "a\nb", "a, b" or ["a","b"] → ["a","b"], with blanks dropped. */
+function toUrlList(value: unknown): string[] {
+	const parts = Array.isArray(value) ? value : String(value ?? '').split(/[\n,]+/);
+	return parts.map((part) => String(part).trim()).filter((part) => part !== '');
+}
+
+const startLinkedinBatch: OperationHandler = async function (itemIndex) {
+	const urls = toUrlList(this.getNodeParameter('linkedinUrls', itemIndex));
+	if (urls.length === 0) {
+		throw new NodeOperationError(this.getNode(), 'LinkedIn URLs is required', { itemIndex });
+	}
+	// Checked here, before any call, so a list that is too long never starts a job.
+	if (urls.length > MAX_BATCH_URLS) {
+		throw new NodeOperationError(
+			this.getNode(),
+			`A batch can carry up to ${MAX_BATCH_URLS} LinkedIn URLs. This one has ${urls.length}.`,
+			{
+				itemIndex,
+				description:
+					'For a longer list, use Start LinkedIn Enrichment with a file (up to 5,000 rows), or split the list into batches.',
+			},
+		);
+	}
+
+	const fields = toList(this.getNodeParameter('batchFields', itemIndex, []));
+	const body: IDataObject = { linkedinUrls: urls };
+	if (fields.length > 0) body.fields = fields;
+
+	const response = await eazyReachRequest.call(
+		this,
+		'POST',
+		'/eazyreach/bulk-reveal/async',
+		{ body },
+		itemIndex,
+	);
+	return toItems.call(this, response, itemIndex);
+};
+
 // ── Get ─────────────────────────────────────────────────────────────────────
 
 /** A job we can stop asking about. A cancelled job is final only once its last rows are saved. */
@@ -473,6 +549,7 @@ export const bulkJobOperations: Record<string, OperationHandler> = {
 	startCin: startJob('cin'),
 	startDin: startJob('din'),
 	startLinkedin: startJob('linkedin'),
+	startLinkedinBatch,
 	get: getJob,
 	control,
 	estimate,
